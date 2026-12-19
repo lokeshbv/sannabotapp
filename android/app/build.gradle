@@ -2,8 +2,8 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
-// pnpm does not ship react-native/sdks/hermesc; hermesc lives in the `hermes-compiler` package.
-// Keep `hermes-compiler` as a direct devDependency so `node_modules/hermes-compiler` exists.
+// hermesc lives in the `hermes-compiler` npm devDependency rather than in
+// react-native/sdks, so `npm ci` must provide node_modules/hermes-compiler.
 def repoRoot = rootProject.projectDir.parentFile.absoluteFile
 def osForHermes = System.getProperty("os.name").toLowerCase()
 def hermesBinDir = osForHermes.contains("mac") ? "osx-bin" : (osForHermes.contains("win") ? "win64-bin" : "linux64-bin")
@@ -22,7 +22,7 @@ if (!hermescBinary.isFile() && hasWsl && linuxHermesc.isFile() && wslWrapper.isF
 // from Metro, so don't block them.
 def wantsRelease = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
 if (!hermescBinary.isFile()) {
-    def msg = "hermesc not found at ${hermescBinary.absolutePath}. Run pnpm install and add devDependency hermes-compiler (same version as react-native)."
+    def msg = "hermesc not found at ${hermescBinary.absolutePath}. Run npm ci and keep hermes-compiler as a devDependency."
     if (wantsRelease) {
         throw new GradleException(msg)
     }
