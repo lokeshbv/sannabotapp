@@ -71,7 +71,7 @@ That means:
 
 ### Option 1 — Download a beta APK
 
-Grab the latest prebuilt APK from [GitHub Releases](https://github.com/sannabotdev/sannabotapp/releases). Releases are built on tagged commits by GitHub Actions; verify the SHA-256 checksum in the release notes before installing. Sideloading is required (the app is not on Google Play).
+Grab the latest prebuilt APK from [GitHub Releases](releases). Releases are built on tagged commits by GitHub Actions; verify the SHA-256 checksum in the release notes before installing. Sideloading is required (the app is not on Google Play).
 
 You can also email [sannabot@proton.me](mailto:sannabot@proton.me) to request a test build.
 
