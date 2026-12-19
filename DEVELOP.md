@@ -67,16 +67,20 @@ Enter the SHA-1 under **"APIs & Services → Credentials → OAuth 2.0 Client ID
 
 ---
 
-## 5. Picovoice Access Key (`picovoiceAccessKey`)
+## 5. Wake-word activation (`picovoiceAccessKey`, optional)
 
-Required for the "Hey Sanna" wake word.
+Sanna works **without any wake-word key** by default. Activation options:
+
+- **Buttons (default, free):** press a headset/car media button (hook or play/pause), or double-press either volume key while Sanna is in the foreground. Enabled via **Settings → Wake Word → Buttons (free)**. No account, network call or third-party SDK involved.
+- **"Hey Sanna" (optional):** requires a Picovoice access key. Picovoice's free tier was discontinued in 2026, so only select this if you already have a key.
+
+To configure the optional hotword:
 
 1. Go to [console.picovoice.ai](https://console.picovoice.ai/)
-2. Create a free account
-3. Copy the **"Access Key"** from the dashboard
-4. Format: long Base64 string
+2. Copy the **"Access Key"** from the dashboard
+3. Put it in `local.config.ts` as `picovoiceAccessKey` (or enter it in Settings), then choose **Settings → Wake Word → "Hey Sanna" (key)**.
 
-> The free plan is sufficient for development.
+> The built-in free activation means setup no longer depends on Picovoice availability.
 
 ---
 

@@ -105,6 +105,13 @@ const en = {
   'settings.wakeWord.label': "Activate 'Hey Sanna'",
   'settings.wakeWord.description': 'Listens permanently for the wake word',
   'settings.wakeWord.keyLabel': 'Picovoice Access Key',
+  'settings.wakeWord.modeLabel': 'Activation method',
+  'settings.wakeWord.mode.pushToTalk': 'Buttons (free)',
+  'settings.wakeWord.mode.picovoice': "'Hey Sanna' (key)",
+  'settings.wakeWord.pushToTalkHint':
+    'Press a headset or car media button, or double-press a volume key while Sanna is open. No account or key needed.',
+  'settings.wakeWord.picovoiceHint':
+    'Picovoice is no longer free. Only choose this if you already have an access key.',
   'wakeWord.greeting': 'Yes?',
 
   // Language / Speech

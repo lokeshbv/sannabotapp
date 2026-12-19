@@ -137,12 +137,12 @@ export class OpenAIProvider implements LLMProvider {
       };
     });
 
-    const resolvedModel = this.defaultModel;
+    const resolvedModel = options.model || this.defaultModel;
 
     // Newer OpenAI models (gpt-4.1+, gpt-5+, o-series) require
     // 'max_completion_tokens' instead of the legacy 'max_tokens' parameter.
     const useNewTokenParam = /^(gpt-4\.[1-9]|gpt-[5-9]|o[1-9])/.test(
-      this.defaultModel,
+      resolvedModel,
     );
     const tokenLimit = options.maxTokens ?? DEFAULT_MAX_TOKENS;
 

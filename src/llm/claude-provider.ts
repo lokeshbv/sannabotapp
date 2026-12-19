@@ -129,7 +129,13 @@ export class ClaudeProvider implements LLMProvider {
     tools: ToolDefinition[],
     options: LLMOptions = {},
   ): Promise<LLMResponse> {
-    const systemMessage = messages.find(m => m.role === 'system');
+    // All system messages are merged: the pipeline supplies the main prompt and
+    // ContextManager supplies the compacted conversation summary as a second one.
+    const systemContent = messages
+      .filter(m => m.role === 'system')
+      .map(m => m.content)
+      .filter(Boolean)
+      .join('\n\n');
     const conversationMessages = messages.filter(m => m.role !== 'system');
 
     // Convert messages to Anthropic format
@@ -190,13 +196,13 @@ export class ClaudeProvider implements LLMProvider {
     }));
 
     const body: Record<string, unknown> = {
-      model: this.defaultModel,
+      model: options.model || this.defaultModel,
       max_tokens: options.maxTokens ?? DEFAULT_MAX_TOKENS,
       messages: anthropicMessages,
     };
 
-    if (systemMessage) {
-      body.system = systemMessage.content;
+    if (systemContent) {
+      body.system = systemContent;
     }
     if (anthropicTools.length > 0) {
       body.tools = anthropicTools;

@@ -183,6 +183,8 @@ function containsQuestion(text: string): boolean {
 interface AppPreferences {
   selectedProvider: 'claude' | 'openai' | 'custom';
   wakeWordEnabled: boolean;
+  /** Free hardware-button activation vs. the legacy Picovoice hotword. */
+  wakeWordMode: 'push-to-talk' | 'picovoice';
   enabledSkillNames: string[];
   drivingMode: boolean;
   darkMode: boolean;
@@ -225,7 +227,8 @@ interface AppSettings extends AppPreferences {
 
 const DEFAULT_PREFS: AppPreferences = {
   selectedProvider: LOCAL_CONFIG.selectedProvider,
-  wakeWordEnabled: !!LOCAL_CONFIG.picovoiceAccessKey,
+  wakeWordEnabled: true,
+  wakeWordMode: LOCAL_CONFIG.picovoiceAccessKey ? 'picovoice' : 'push-to-talk',
   enabledSkillNames: [],
   drivingMode: false,
   darkMode: true,
@@ -320,6 +323,7 @@ async function savePreferences(
     const toSave: AppPreferences = {
       selectedProvider: s.selectedProvider,
       wakeWordEnabled: s.wakeWordEnabled,
+      wakeWordMode: s.wakeWordMode ?? 'push-to-talk',
       enabledSkillNames: s.enabledSkillNames,
       drivingMode: s.drivingMode,
       darkMode: s.darkMode,
@@ -610,6 +614,9 @@ export default function App(): React.JSX.Element {
     | 'journal'
   >('home');
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  // Always-current settings for long-lived callbacks (e.g. safety confirmations).
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [pipelineState, setPipelineState] = useState<PipelineState>('idle');
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
@@ -1108,12 +1115,15 @@ export default function App(): React.JSX.Element {
         enabledSkillNames,
       );
       // Foreground conversation: sensitive actions ask the user first.
-      const drivingMode = settings.drivingMode;
+      // Read mode/language from the ref so toggles take effect immediately.
       toolRegistry.setSafety(
         'interactive',
         createConfirmFn({
-          isDrivingMode: () => drivingMode,
-          getLanguage: () => resolvedLanguage,
+          isDrivingMode: () => settingsRef.current.drivingMode,
+          getLanguage: () =>
+            settingsRef.current.appLanguage === 'system'
+              ? getSystemLocale()
+              : settingsRef.current.appLanguage,
           tts: ttsService.current,
           stt: sttService.current,
         }),
@@ -1343,14 +1353,20 @@ export default function App(): React.JSX.Element {
   // Wake word management
   useEffect(() => {
     if (!vaultUnlocked) return;
-    const { wakeWordEnabled, wakeWordKey } = settings;
+    const { wakeWordEnabled, wakeWordKey, wakeWordMode } = settings;
+    const canStart =
+      wakeWordEnabled &&
+      (wakeWordMode === 'push-to-talk' || !!wakeWordKey.trim());
 
-    if (wakeWordEnabled && wakeWordKey) {
+    if (canStart) {
       permissionManager.current
         .isGranted('android.permission.RECORD_AUDIO')
         .then(granted => {
           if (granted) {
-            wakeWordService.current.start(handleWakeWordDetected, wakeWordKey);
+            wakeWordService.current.start(
+              handleWakeWordDetected,
+              wakeWordMode === 'picovoice' ? wakeWordKey : null,
+            );
           }
         });
     } else {
@@ -1364,6 +1380,7 @@ export default function App(): React.JSX.Element {
     vaultUnlocked,
     settings.wakeWordEnabled,
     settings.wakeWordKey,
+    settings.wakeWordMode,
     handleWakeWordDetected,
   ]);
 
@@ -2146,6 +2163,10 @@ export default function App(): React.JSX.Element {
             wakeWordEnabled={settings.wakeWordEnabled}
             onWakeWordToggle={v =>
               setSettings(s => ({ ...s, wakeWordEnabled: v }))
+            }
+            wakeWordMode={settings.wakeWordMode}
+            onWakeWordModeChange={mode =>
+              setSettings(s => ({ ...s, wakeWordMode: mode }))
             }
             wakeWordKey={settings.wakeWordKey}
             onWakeWordKeyChange={k => updateSecureKey('wakeWordKey', k)}

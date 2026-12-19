@@ -18,8 +18,10 @@ import { Platform } from 'react-native';
 import en from './locales/en';
 import de from './locales/de';
 
-export type Translations = typeof en;
-export type TranslationKey = keyof Translations;
+/** Keys are defined by English; every other locale must provide the same keys,
+ *  but translated values naturally differ. */
+export type TranslationKey = keyof typeof en;
+export type Translations = Record<TranslationKey, string>;
 
 type LocaleMap = Record<string, Translations>;
 

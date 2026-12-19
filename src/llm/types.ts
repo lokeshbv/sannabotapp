@@ -40,6 +40,8 @@ export interface LLMResponse {
 export interface LLMOptions {
   maxTokens?: number;
   temperature?: number;
+  /** Override the provider's default model for this call (e.g. summarization). */
+  model?: string;
 }
 
 export interface LLMProvider {

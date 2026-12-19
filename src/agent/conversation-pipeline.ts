@@ -17,7 +17,7 @@ import { buildSystemPrompt } from './system-prompt';
 import type { TTSService } from '../audio/tts-service';
 import { DebugLogger } from './debug-logger';
 import { PersonalMemoryStore } from './personal-memory-store';
-import { ContextManager } from './context-manager';
+import { ContextManager, type CompactionRecord } from './context-manager';
 
 export type PipelineState =
   | 'idle'
@@ -44,6 +44,10 @@ export interface PipelineHistorySnapshot {
   history: Message[];
   summary: string | null;
   count: number;
+  /** Verbatim aged-out messages (lossless memory tier). */
+  scratchpad?: Message[];
+  /** Compaction audit records. */
+  compactions?: CompactionRecord[];
 }
 
 export type StateChangeCallback = (state: PipelineState) => void;
@@ -345,6 +349,8 @@ export class ConversationPipeline {
       history: history.slice(start),
       summary: exported.summary,
       count: exported.count,
+      scratchpad: exported.scratchpad,
+      compactions: exported.compactions,
     });
   }
 
@@ -380,6 +386,8 @@ export class ConversationPipeline {
         history: [...history.history],
         summary: history.summary,
         count: history.count,
+        scratchpad: history.scratchpad,
+        compactions: history.compactions,
       });
     }
     this.trimHistory(this.config.maxHistoryMessages ?? 20);

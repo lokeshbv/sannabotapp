@@ -69,9 +69,11 @@ That means:
 
 ## 🚀 Try it
 
-### Option 1 — Get a beta APK
+### Option 1 — Download a beta APK
 
-Email [sannabot@proton.me](mailto:sannabot@proton.me) to request a test build.
+Grab the latest prebuilt APK from [GitHub Releases](https://github.com/sannabotdev/sannabotapp/releases). Releases are built on tagged commits by GitHub Actions; verify the SHA-256 checksum in the release notes before installing. Sideloading is required (the app is not on Google Play).
+
+You can also email [sannabot@proton.me](mailto:sannabot@proton.me) to request a test build.
 
 ### Option 2 — Build it yourself
 
@@ -87,7 +89,9 @@ See [DEVELOP.md](DEVELOP.md) for setup details.
 
 ## 🧠 Key features
 
-- **Voice-first** — wake word → STT → LLM → TTS
+- **Voice-first** — activation → STT → LLM → TTS
+- **Free activation** — headset/car media buttons or double-press a volume key (no wake-word account required); optional Picovoice "Hey Sanna" hotword for existing key holders
+- **Safety gate** — code-level allow / confirm / deny policy for sensitive actions; background agents can never send messages or make calls on their own
 - **Agent loop** — tool use + multi-step reasoning
 - **UI automation** — Android Accessibility-based app control
 - **Learning automation** — app-specific hints improve future runs

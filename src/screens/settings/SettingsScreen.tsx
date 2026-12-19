@@ -59,6 +59,8 @@ interface SettingsScreenProps {
   onTestConnection?: () => void;
   wakeWordEnabled: boolean;
   onWakeWordToggle: (enabled: boolean) => void;
+  wakeWordMode: 'push-to-talk' | 'picovoice';
+  onWakeWordModeChange: (mode: 'push-to-talk' | 'picovoice') => void;
   wakeWordKey: string;
   onWakeWordKeyChange: (key: string) => void;
   sttLanguage: 'system' | string;
@@ -146,6 +148,8 @@ export function SettingsScreen({
   onTestConnection,
   wakeWordEnabled,
   onWakeWordToggle,
+  wakeWordMode,
+  onWakeWordModeChange,
   wakeWordKey,
   onWakeWordKeyChange,
   sttLanguage,
@@ -258,6 +262,8 @@ export function SettingsScreen({
           <WakeWordSection
             wakeWordEnabled={wakeWordEnabled}
             onWakeWordToggle={onWakeWordToggle}
+            wakeWordMode={wakeWordMode}
+            onWakeWordModeChange={onWakeWordModeChange}
             wakeWordKey={wakeWordKey}
             onWakeWordKeyChange={onWakeWordKeyChange}
           />

@@ -12,3 +12,8 @@ declare module '*.md' {
  */
 declare function btoa(data: string): string;
 declare function atob(data: string): string;
+
+/** Hermes provides TextEncoder at runtime; the RN type set omits it. */
+declare class TextEncoder {
+  encode(input?: string): Uint8Array;
+}

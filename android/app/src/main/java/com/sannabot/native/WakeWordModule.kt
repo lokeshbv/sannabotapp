@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import com.facebook.react.bridge.*
 import com.facebook.react.modules.core.DeviceEventManagerModule
@@ -23,6 +26,25 @@ import ai.picovoice.porcupine.*
 class WakeWordModule(private val reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
 
+    companion object {
+        /** Last created module, used by MainActivity's volume-key handler. */
+        @Volatile
+        var active: WakeWordModule? = null
+
+        private val PUSH_KEYCODES = setOf(
+            KeyEvent.KEYCODE_HEADSETHOOK,
+            KeyEvent.KEYCODE_MEDIA_PLAY,
+            KeyEvent.KEYCODE_MEDIA_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+        )
+    }
+
+    private var pushToTalkReceiver: BroadcastReceiver? = null
+
+    init {
+        active = this
+    }
+
     override fun getName(): String = "WakeWordModule"
 
     // Required by NativeEventEmitter on Android
@@ -31,6 +53,68 @@ class WakeWordModule(private val reactContext: ReactApplicationContext) :
 
     @ReactMethod
     fun removeListeners(count: Int) {}
+
+    /**
+     * Free activation path (no Picovoice key required). Emits the same event a
+     * wake word would, so the rest of the app does not care how it was triggered.
+     */
+    @ReactMethod
+    fun triggerManually(promise: Promise) {
+        emitWake("manual")
+        promise.resolve("ok")
+    }
+
+    /** Emit a wake event from a hardware button or broadcast receiver. */
+    fun emitWake(keyword: String) {
+        sendEvent("wake_word_detected", Arguments.createMap().apply {
+            putString("keyword", keyword)
+            putDouble("timestamp", System.currentTimeMillis().toDouble())
+        })
+    }
+
+    /**
+     * Listen for headset/car media-button presses (hook, play/pause). Works
+     * without any cloud key or third-party wake-word SDK.
+     */
+    @ReactMethod
+    fun startPushToTalk(promise: Promise) {
+        try {
+            if (pushToTalkReceiver == null) {
+                val receiver = object : BroadcastReceiver() {
+                    override fun onReceive(context: Context, intent: Intent) {
+                        if (intent.action != Intent.ACTION_MEDIA_BUTTON) return
+                        val key = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+                        }
+                        if (key?.action == KeyEvent.ACTION_DOWN && key.keyCode in PUSH_KEYCODES) {
+                            emitWake("push_to_talk")
+                        }
+                    }
+                }
+                val filter = IntentFilter(Intent.ACTION_MEDIA_BUTTON)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    reactContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                } else {
+                    reactContext.registerReceiver(receiver, filter)
+                }
+                pushToTalkReceiver = receiver
+            }
+            promise.resolve("ok")
+        } catch (e: Exception) {
+            promise.reject("PUSH_TO_TALK_ERROR", e.message ?: "Unknown error", e)
+        }
+    }
+
+    /** Stop listening for hardware media-button presses. */
+    @ReactMethod
+    fun stopPushToTalk(promise: Promise) {
+        pushToTalkReceiver?.let { runCatching { reactContext.unregisterReceiver(it) } }
+        pushToTalkReceiver = null
+        promise.resolve("ok")
+    }
 
     /** Start wake word detection (starts the Foreground Service) */
     @ReactMethod
