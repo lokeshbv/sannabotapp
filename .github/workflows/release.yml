@@ -43,16 +43,16 @@ jobs:
       - name: Checksum
         run: |
           cd android/app/build/outputs/apk/release
-          shasum -a 256 app-release.apk > app-release.apk.sha256
-          cat app-release.apk.sha256
+          shasum -a 256 sanna-release.apk > sanna-release.apk.sha256
+          cat sanna-release.apk.sha256
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           generate_release_notes: true
           files: |
-            android/app/build/outputs/apk/release/app-release.apk
-            android/app/build/outputs/apk/release/app-release.apk.sha256
+            android/app/build/outputs/apk/release/sanna-release.apk
+            android/app/build/outputs/apk/release/sanna-release.apk.sha256
           body: |
-            Sanna beta build. Sideload the APK and verify with `shasum -a 256 -c app-release.apk.sha256`.
+            Sanna beta build. Sideload the APK and verify with `shasum -a 256 -c sanna-release.apk.sha256`.
             See [DEVELOP.md](../blob/main/DEVELOP.md) for setup; most credentials can be entered in the app's Settings.

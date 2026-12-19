@@ -241,7 +241,7 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The APK will be at `android/app/build/outputs/apk/debug/app-debug.apk`.
+The APK will be at `android/app/build/outputs/apk/debug/sanna-debug.apk`.
 
 **Release APK** (optimized, minified):
 
@@ -250,7 +250,7 @@ cd android
 ./gradlew assembleRelease
 ```
 
-The APK will be at `android/app/build/outputs/release/app-release.apk`.
+The APK will be at `android/app/build/outputs/apk/release/sanna-release.apk`.
 
 > **Note:** The release build currently uses the debug keystore. For production distribution, [generate your own keystore](https://reactnative.dev/docs/signed-apk-android) and update `android/app/build.gradle`.
 
